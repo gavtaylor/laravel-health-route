@@ -1,6 +1,8 @@
 # Release Notes
 
-## [Unreleased](https://github.com/gavtaylor/laravel-health-route/compare/v0.3.0...main)
+## [Unreleased](https://github.com/gavtaylor/laravel-health-route/compare/v0.3.1...main)
+
+## [v0.3.1](https://github.com/gavtaylor/laravel-health-route/compare/v0.3.0...v0.3.1) - 2026-12-28
 
 - The default HTML view keeps its styles inline and no longer loads a font or Tailwind from other hosts, so it works under a Content-Security-Policy. Its `<style>` tag carries the Vite CSP nonce when one is set. Published copies of the view aren't affected.
 
