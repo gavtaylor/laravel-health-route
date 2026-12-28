@@ -2,6 +2,8 @@
 
 ## [Unreleased](https://github.com/gavtaylor/laravel-health-route/compare/v0.3.0...main)
 
+- The default HTML view keeps its styles inline and no longer loads a font or Tailwind from other hosts, so it works under a Content-Security-Policy. Its `<style>` tag carries the Vite CSP nonce when one is set. Published copies of the view aren't affected.
+
 ## [v0.3.0](https://github.com/gavtaylor/laravel-health-route/compare/v0.2.0...v0.3.0) - 2026-10-24
 
 - New `maintenance_status_code` option (`HEALTH_ROUTE_MAINTENANCE_STATUS_CODE`): set it (e.g. `503`) to report maintenance mode from `/up`, which otherwise stays `200` during `php artisan down`, matching core. Checks still run either way.

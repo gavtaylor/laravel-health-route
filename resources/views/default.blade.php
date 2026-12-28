@@ -6,36 +6,43 @@
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
-
-    <!-- Styles -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-    <style type="text/tailwindcss">
-        @@theme {
-            --font-sans: 'Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji";
-        }
+    {{-- Inline, because a health page that needs another host breaks under a Content-Security-Policy. --}}<style{!! ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.e($nonce).'"' : '' !!}>
+        *, ::before, ::after { box-sizing: border-box; }
+        body { margin: 0; background: #f3f4f6; color: #111827; font: 14px/1.6 ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        main { display: flex; flex-direction: column; justify-content: center; gap: 24px; width: 100%; max-width: 768px; min-height: 100vh; margin: 0 auto; padding: 24px; }
+        h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4; }
+        p { margin: 8px 0 0; color: #6b7280; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px 24px; vertical-align: top; }
+        th { background: #f9fafb; color: #6b7280; font-weight: 500; }
+        td { border-top: 1px solid #f3f4f6; color: #6b7280; }
+        td:first-child { color: #111827; }
+        td:last-child { overflow-wrap: anywhere; }
+        .card { overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 10px 30px rgb(107 114 128 / .2); }
+        .summary { display: flex; align-items: center; gap: 24px; padding: 16px 24px; }
+        .maintenance { color: #b45309; font-weight: 500; }
+        .status { white-space: nowrap; color: #374151; }
+        .dot { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
+        .summary .dot { width: 12px; height: 12px; margin: 0; }
+        .up { background: #4ade80; }
+        .degraded { background: #fbbf24; }
+        .down { background: #dc2626; }
+        @media (max-width: 480px) { th, td { padding: 12px; } }
     </style>
 </head>
-<body class="antialiased">
-<div class="relative flex justify-center items-center min-h-screen bg-gray-100 selection:bg-red-500 selection:text-white">
-    <div class="w-full sm:w-3/4 xl:w-1/2 mx-auto p-6">
-        <div class="px-6 py-4 bg-white from-gray-700/50 via-transparent rounded-lg shadow-2xl shadow-gray-500/20 flex items-center focus:outline focus:outline-2 focus:outline-red-500">
-            <div class="relative flex h-3 w-3 group {{ $down ? 'status-down' : null }}">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 group-[.status-down]:bg-red-600 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-green-400 group-[.status-down]:bg-red-600"></span>
-            </div>
+<body>
+    <main>
+        <div class="card summary">
+            <span class="dot {{ $down ? 'down' : 'up' }}"></span>
 
-            <div class="ml-6">
-                <h2 class="text-xl font-semibold text-gray-900">Application {{ $down ? 'experiencing problems' : 'up' }}</h2>
+            <div>
+                <h1>Application {{ $down ? 'experiencing problems' : 'up' }}</h1>
 
                 @if ($maintenance)
-                    <p class="mt-2 text-sm font-medium text-amber-700">In maintenance mode: visitors can't use the application.</p>
+                    <p class="maintenance">In maintenance mode: visitors can't use the application.</p>
                 @endif
 
-                <p class="mt-2 text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
+                <p>
                     HTTP request received.
 
                     @if (defined('LARAVEL_START'))
@@ -46,38 +53,27 @@
         </div>
 
         @if ($checks !== [])
-            <div class="mt-6 bg-white rounded-lg shadow-2xl shadow-gray-500/20 overflow-hidden">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-gray-50 text-gray-500">
+            <div class="card">
+                <table>
+                    <thead>
                         <tr>
-                            <th class="px-6 py-3 font-medium">Check</th>
-                            <th class="px-6 py-3 font-medium">Status</th>
-                            <th class="px-6 py-3 font-medium">Message</th>
+                            <th>Check</th>
+                            <th>Status</th>
+                            <th>Message</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody>
                         @foreach (collect($checks)->sortBy('name') as $check)
                             <tr>
-                                <td class="px-6 py-3 text-gray-900">{{ $check->name }}</td>
-                                <td class="px-6 py-3">
-                                    <span class="inline-flex items-center gap-2 text-gray-700">
-                                        <span @class([
-                                            'h-2 w-2 rounded-full',
-                                            'bg-green-400' => $check->status->value === 'up',
-                                            'bg-amber-400' => $check->status->value === 'degraded',
-                                            'bg-red-600' => $check->status->value === 'down',
-                                        ])></span>
-                                        {{ ucfirst($check->status->value) }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-3 text-gray-500">{{ $check->message ?? '-' }}</td>
+                                <td>{{ $check->name }}</td>
+                                <td class="status"><span class="dot {{ $check->status->value }}"></span>{{ ucfirst($check->status->value) }}</td>
+                                <td>{{ $check->message ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
         @endif
-    </div>
-</div>
+    </main>
 </body>
 </html>

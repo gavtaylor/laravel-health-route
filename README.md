@@ -28,7 +28,7 @@ php artisan vendor:publish --tag=health-route-views
 
 This copies the view into `resources/views/vendor/health-route/default.blade.php`, where Laravel's own view resolution already looks before falling back to the package's copy. Edit it directly - nothing else needs to change.
 
-**Publish the view if your app sends a Content-Security-Policy.** The default view loads its font from `fonts.bunny.net` and its styles from `cdn.jsdelivr.net`, so a policy that only allows your own site blocks both and the page appears unstyled. Load your app's own stylesheet in the published copy (`@vite(...)`, say) rather than allowing those hosts. The status code and JSON response aren't affected.
+The default view keeps its styles inline and loads nothing from another host, so it needs no extra hosts in a Content-Security-Policy. Its `<style>` tag carries Laravel's Vite CSP nonce (`Vite::useCspNonce()`) when one is set. A policy that allows neither that nonce nor inline styles leaves the page readable but plain: publish the view and load your app's own stylesheet instead.
 
 The view receives:
 

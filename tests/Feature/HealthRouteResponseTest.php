@@ -6,6 +6,7 @@ use GavTaylor\HealthRoute\Checks\CheckResult;
 use GavTaylor\HealthRoute\Checks\Contracts\Check;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Vite;
 
 it('returns a status-only JSON payload matching Laravel core when no checks are configured', function () {
     $this->getJson('/up')
@@ -17,6 +18,18 @@ it('renders the default HTML view with core-matching wording when healthy', func
     $this->get('/up')
         ->assertOk()
         ->assertSee('Application up');
+});
+
+it('loads nothing from another host in the default HTML view', function () {
+    expect($this->get('/up')->assertOk()->getContent())->not->toMatch('#(?:src|href)=|https?://|@import|url\(#');
+});
+
+it('puts the CSP nonce on the default HTML view\'s styles when the app sets one', function () {
+    $this->get('/up')->assertOk()->assertSee('<style>', false);
+
+    Vite::useCspNonce('test-nonce');
+
+    $this->get('/up')->assertOk()->assertSee('<style nonce="test-nonce">', false);
 });
 
 it('dispatches DiagnosingHealth so an app-defined listener is honoured', function () {
